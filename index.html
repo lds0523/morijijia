@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN" translate="no" class="notranslate">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0c2138" />
+    <meta name="format-detection" content="telephone=no,email=no,address=no" />
+    <meta name="description" content="末日机甲 — 横移选门、自动射击、击破首领。一个可在本地离线运行的街机风无尽射击游戏。" />
+    <title>末日机甲</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preload" as="image" href="./assets/cover.webp" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="boot">
+      <div>DOOM MECH</div>
+      <b>末日机甲</b>
+      <i></i>
+    </div>
+
+    <div id="hangar">
+      <img fetchpriority="high" decoding="async" class="poster" alt="" src="./assets/cover.webp" />
+      <div class="coverMist"></div>
+      <div id="cinders"></div>
+    </div>
+    <canvas id="scene" aria-label="三维战场，横移小队穿过选择门。"></canvas>
+    <div id="vignette"></div>
+
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <symbol viewBox="0 0 24 24" id="i-star"><path d="M12 1 15.6 8.1 23.6 9.1 17.8 14.7 19.3 22.7 12 18.9 4.7 22.7 6.2 14.7.4 9.1 8.4 8.1Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-angle"><path d="M1 3H7L14 12 7 21H1L8 12ZM11 3H17L24 12 17 21H11L18 12Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-pause"><rect x="4" y="3" width="6.4" height="18" rx="1.2"/><rect x="14" y="3" width="6.4" height="18" rx="1.2"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-settings"><path fill-rule="evenodd" d="M9 1H15L15.69 4.3 18 5.5 21 4.6 24 10 21 12 21 14 23 16.5 20 21 16.7 19.8 15 20.7 14.5 23H9.5L9 20.7 7 19.8 4 21 1 16.5 3 14 3 11.5 0 10 3 4.6 6 5.5 8.3 4.3ZM12 7.4A4.6 4.6 0 1 0 12 16.6A4.6 4.6 0 0 0 12 7.4"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-audio"><path d="M2 8H7L13 3V21L7 16H2Z"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19" fill="none" stroke="currentColor" stroke-width="2.58" stroke-linecap="round"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-mute"><path d="M2 8H7L13 3V21L7 16H2Z"/><path d="M16 9 22 15M22 9 16 15" fill="none" stroke="currentColor" stroke-width="2.58" stroke-linecap="round"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-map"><path d="M1 5 7 2V19L1 22ZM9 2 15 5V22L9 19ZM17 5 23 2V19L17 22Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-shield"><path d="M12 1C14 3 18 4 22 4V12Q21 20 12 23Q3 20 2 12V4Q8 4 12 1M12 5V18Q18 15 18 11V7Z" fill-rule="evenodd"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-close"><path d="M5 2 12 9 19 2 22 5 15 12 22 19 19 22 12 15 5 22 2 19 9 12 2 5Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-stock"><path d="M1 8 4 2 7 8V19H1ZM9 8 12 2 15 8V19H9ZM17 8 20 2 23 8V19H17ZM1 20H7V23H1ZM9 20H15V23H9ZM17 20H23V23H17Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-expand"><path d="M2 2H10V5H5V10H2ZM22 2V10H19V5H14V2ZM22 22H14V19H19V14H22ZM2 22V14H5V19H10V22Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-bolt"><path d="M14 0 2 14H10L9 24 22 9H14Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="i-drag"><path d="M0 12 7 5V10H17V5L24 12 17 19V14H7V19Z"/></symbol>
+        <symbol viewBox="0 0 24 24" id="em-life"><path d="M12 5Q6-2 1 6L1 12 12 23 23 12V6Q18-2 12 5zm-2 2h4v3h3v4h-3v3h-4v-3H7v-4h3z" fill-rule="evenodd"/></symbol>
+        <symbol viewBox="0 0 48 48" id="jet-action">
+          <path fill="#081b38" d="m22 4 2-2 3 3 3 13 16 11v6l-16-4-1 5 7 6v4l-12-3-12 3v-4l7-6-1-5-16 4v-6l16-11z" stroke="#0b1a37" stroke-width="2" stroke-linejoin="round"/>
+          <path fill="#d9f3ff" d="M24 2q4 2 5 16l16 11v4l-16-5-1 9 6 5v2l-10-3-10 3v-2l6-5-1-9-16 5v-4l16-11Q21 4 24 2"/>
+          <path fill="#76bcff" d="m25 5 4 16 14 10-16-6-2 13z"/>
+          <path fill="#ffcf49" d="m19 21-1 5-9 3zm10 0 10 8-9-3z"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="chrome">
+      <section id="entry">
+        <button class="profile bezel" id="commander" aria-label="输入昵称">
+          <img id="pilot" alt="" src="./assets/sprites/pilot0.webp?v=6" />
+          <span>
+            <strong id="callsign" data-raw>输入昵称</strong>
+            <small><svg class="glyph"><use href="#i-star"/></svg><b id="stars">0</b> <span data-i18n="credits">积分</span></small>
+          </span>
+        </button>
+
+        <div class="homeDeck">
+          <div class="wordmark">
+            <div class="callout"><i></i><span>DOOM MECH</span><i></i></div>
+            <div id="logo" data-raw role="img" aria-label="末日机甲">
+              <span data-t="末日">末日</span><span data-t="机甲">机甲</span>
+            </div>
+          </div>
+          <a id="authorLink" href="https://x.com/xiangning0" target="_blank" rel="noopener noreferrer" aria-label="作者 相宁 @xiangning0，在 X 上查看">
+            <img src="./assets/author.png" fetchpriority="low" width="40" height="40" decoding="async" alt="" />
+            <span data-i18n="author">作者</span><b data-raw>相宁</b>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.1 8.2L23.3 22h-6.6l-5.2-7.3L5.1 22H2l8.1-9.3L2 2h6.8l4.7 6.4L18.9 2Zm-1.2 18h1.8L7.8 3.9H5.9Z"/></svg>
+            <small>@xiangning0</small>
+          </a>
+          <div class="actions">
+            <button class="tile-button" id="archives">
+              <span><img id="homegun" alt="" src="./assets/sprites/rifle.webp" /></span>
+              <b id="resumeLabel" data-i18n="history">战斗记录</b>
+            </button>
+            <div class="deploy">
+              <button class="go" id="play">
+                <b class="goIcon">▶</b>
+                <span id="startText" data-i18n="startGame">开始游戏</span>
+                <svg class="glyph"><use href="#i-angle"/></svg>
+              </button>
+              <div class="mission-tag">
+                <span id="homeLocation" data-i18n="endlessSolo">无尽战线　·　单人出发</span>
+                <span id="homeStars"></span>
+              </div>
+            </div>
+            <button class="tile-button" id="growth">
+              <span><img id="homerival" alt="" src="./assets/sprites/boss0.webp" /></span>
+              <b data-i18n="base">基地强化</b>
+            </button>
+          </div>
+          <div id="help">
+            <svg class="glyph"><use href="#i-drag"/></svg>
+            <span id="tutorial" data-i18n="helpHome">左右拖动或 A / D 横移　·　自动射击</span>
+          </div>
+        </div>
+
+        <button id="leaderboard" aria-label="排行榜" aria-haspopup="dialog">
+          <span class="rankHead">
+            <svg viewBox="0 0 44 44" aria-hidden="true">
+              <path d="M12 9H3Q3 25 15 25M32 9H41Q41 25 29 25" fill="none" stroke="#ffb82d" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M10 5H34Q34 26 24 28V34L32 36V40H12V36L20 34V28Q10 26 10 5Z" fill="#ffb922" stroke="#a85609" stroke-width="1.7"/>
+              <path d="M12 7H32Q31 22 22 26Q14 24 12 7" fill="#ffe473"/>
+              <path d="M22 9L24 14L30 14L25 18L27 23L22 20L17 23L19 18L14 14L20 14Z" fill="#cc6a10"/>
+              <path d="M10 5H34M14 37H30" stroke="#fff5c0" stroke-width="2.6"/>
+            </svg>
+            <b data-i18n="leaderboard">排行榜</b>
+            <em>TOP 10</em>
+          </span>
+          <span id="leaders" data-raw></span>
+          <span class="rankFoot"><span data-i18n="fullBoard">完整榜单与我的排名</span><svg class="glyph"><use href="#i-angle"/></svg></span>
+        </button>
+      </section>
+
+      <div id="tools">
+        <label id="language" class="bezel langbtn" title="Language">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.85"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.05" ry="9.4"/><path d="M3.4 8.4h17.2M3.4 15.6h17.2"/></svg>
+          <select id="languagePick" class="languagePick" aria-label="Language"></select>
+        </label>
+        <button class="bezel mapbtn" id="map" aria-label="玩法">
+          <svg class="glyph"><use href="#i-map"/></svg><span data-i18n="guide">玩法</span>
+        </button>
+        <button class="bezel" id="sound" aria-label="声音"><svg class="glyph"><use id="soundIcon" href="#i-audio"/></svg></button>
+        <button class="bezel" id="settings" aria-label="设置"><svg class="glyph"><use href="#i-settings"/></svg></button>
+        <button class="bezel" id="pause" aria-label="暂停" hidden><svg class="glyph"><use href="#i-pause"/></svg></button>
+      </div>
+
+      <section id="match" class="combat" hidden>
+        <div id="status">
+          <div class="amount">
+        <img id="crewArt" alt="" src="./assets/sprites/pilot0.webp?v=6" />
+            <b id="lifeChange" aria-hidden="true"></b>
+            <div id="vitals">
+              <div id="hearts"><i id="hpTrail"></i><i id="lifeBar"></i><b id="lifeNumber">100 / 100</b></div>
+              <b id="men">单人作战</b>
+              <b id="troopRank" hidden></b>
+            </div>
+          </div>
+          <div class="defense">
+            <svg class="glyph"><use href="#i-shield"/></svg>
+            <div id="shieldBar"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <div id="objective">
+          <div class="row"><span id="where">0 m</span><span id="zoneName">苍港高架</span><em id="doors">首领 ×0</em></div>
+          <div class="roadRule"></div>
+          <div id="front">
+            <div id="flankLeft"><b>左路 0/10</b><i></i></div>
+            <div id="bounty"><b>击破 0/30</b><i></i></div>
+            <div id="flankRight"><b>右路 0/10</b><i></i></div>
+          </div>
+        </div>
+
+        <div id="boss" hidden>
+          <img id="bossArt" alt="" src="./assets/sprites/boss0.webp" />
+          <span id="bossName">巨钳堡垒</span>
+          <div><i id="bossHP"></i></div>
+          <b id="remaining"></b>
+        </div>
+
+        <div id="points"><svg class="glyph" aria-hidden="true"><use href="#i-star"/></svg><b id="score">0</b><span data-i18n="scoreUnit">分</span></div>
+        <div id="combo"><strong id="chain">0</strong><i data-i18n="combo">连击</i><em id="multi">×1</em><div><u id="comboBar"></u></div></div>
+
+        <div id="rig">
+          <div id="insight"><span id="weaponStats">威力 100%　射速 100% · 4.1/s　射程 17m</span></div>
+          <div id="weapon">
+            <b id="gunLv" hidden></b>
+            <img id="gunArt" alt="" src="./assets/sprites/rifle.webp" />
+            <span>
+              <strong id="gun">蓝隼步枪</strong>
+              <small><svg class="glyph"><use href="#i-stock"/></svg><b id="rounds">×1</b><span id="bullets">标准弹</span></small>
+            </span>
+          </div>
+          <div id="belt">
+            <div class="itembar" id="gear-troop" hidden><img id="gear-art-troop" decoding="async" alt="" /><small id="gear-title-troop"></small><b id="gear-rank-troop" hidden></b></div>
+            <div class="itembar" id="gear-ammo" hidden><img id="gear-art-ammo" decoding="async" alt="" /><small id="gear-title-ammo"></small><b id="gear-rank-ammo" hidden></b></div>
+            <div class="itembar" id="gear-side" hidden><img id="gear-art-side" decoding="async" alt="" /><small id="gear-title-side"></small><b id="gear-rank-side" hidden></b></div>
+            <div class="itembar" id="gear-suit" hidden><img id="gear-art-suit" decoding="async" alt="" /><small id="gear-title-suit"></small><b id="gear-rank-suit" hidden></b></div>
+            <div class="itembar" id="gear-pet" hidden><img id="gear-art-pet" decoding="async" alt="" /><small id="gear-title-pet"></small><b id="gear-rank-pet" hidden></b></div>
+          </div>
+        </div>
+
+        <button id="skill" aria-label="释放火力支援">
+          <span><svg class="glyph"><use href="#jet-action"/></svg><b id="streak">0%</b></span>
+          <em id="fireText" data-i18n="support">火力支援</em>
+        </button>
+
+        <div id="hint" hidden><i id="hintIcon" aria-hidden="true">!</i><span id="hintCopy"></span><b id="hintClock"></b></div>
+      </section>
+    </div>
+
+    <div id="curtain" hidden>
+      <div id="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+        <div class="modalTitle">
+          <div><small id="sub"></small><h1 id="popupTitle"></h1></div>
+          <button class="bezel" id="close" aria-label="关闭"><svg class="glyph"><use href="#i-close"/></svg></button>
+        </div>
+        <div id="body"></div>
+      </div>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+    <div id="fatal" hidden></div>
+
+    <script>
+      window.addEventListener('error', (event) => {
+        const box = document.getElementById('fatal');
+        if (!box || window.__gatefront) return;
+        box.hidden = false;
+        box.textContent = '启动失败：' + (event.message || '未知错误');
+      });
+    </script>
+    <script type="module" src="./js/app.js?v=20261222-6"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+.tools/
+.DS_Store
+Thumbs.db
+/screenshots/
+*.log
+.research/
+.tests/
+.npm-cache/
+legacy/

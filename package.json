@@ -1,0 +1,15 @@
+{
+  "name": "doomsday-mech",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "末日机甲 (DOOM MECH) — local fan recreation based on the gameplay of 枪火军团 · GATEFRONT.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
